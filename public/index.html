@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Anonymous, end-to-end encrypted chat. No account, no history.">
+  <title>Anonymous chat</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body data-view="home" class="solo">
+  <noscript><p class="fatal">This chat encrypts messages in your browser and needs JavaScript.</p></noscript>
+  <p id="offline" class="offline" role="status" hidden>Connection lost. Reconnecting…</p>
+
+  <div id="app">
+    <aside id="side" aria-label="Your chats">
+      <div class="side-top">
+        <div>
+          <span class="label" id="me-label">Your private code</span>
+          <div class="me-code"><strong id="me-code"></strong> <button type="button" class="link" id="copy-me">Copy</button></div>
+        </div>
+        <button type="button" class="quiet" id="sign-out">Sign out</button>
+      </div>
+      <section id="requests-box" hidden aria-labelledby="requests-title">
+        <h2 id="requests-title">Requests</h2>
+        <ul id="requests"></ul>
+      </section>
+      <nav aria-labelledby="rooms-title">
+        <h2 id="rooms-title">Rooms</h2>
+        <p id="no-rooms" class="hint">No rooms yet. Share your code, and accept a request to start one.</p>
+        <ul id="rooms"></ul>
+      </nav>
+      <button type="button" class="wide" id="new-chat">Start another chat</button>
+    </aside>
+
+    <main>
+      <p class="caution">This is an anonymous chat site. For your safety, do not share personal information.</p>
+
+      <section id="home">
+        <button type="button" class="link back" id="home-back">Back to chats</button>
+        <h1>Anonymous chat</h1>
+        <p class="lead">No account. Messages are end-to-end encrypted and disappear when you close the tab.</p>
+
+        <form id="join" class="panel" novalidate>
+          <h2>Start a chat</h2>
+          <div id="join-code-step">
+            <label for="join-code">Private code or room code</label>
+            <div class="row">
+              <input id="join-code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="code or room-xxxxxxxx">
+              <button type="submit">Continue</button>
+            </div>
+          </div>
+          <div id="join-intro-step" hidden>
+            <label for="join-intro">Introduce yourself to <strong id="join-target"></strong></label>
+            <textarea id="join-intro" rows="3" maxlength="400" aria-describedby="intro-hint"></textarea>
+            <p class="hint" id="intro-hint"><span id="intro-count">0</span>/200, at least 10 characters. Only the owner can read this.</p>
+            <div class="row end">
+              <button type="button" class="quiet" id="join-back">Back</button>
+              <button type="submit">Send request</button>
+            </div>
+          </div>
+          <div id="join-wait-step" hidden>
+            <p role="status">Waiting for <strong id="wait-target"></strong> to answer. Keep this tab open.</p>
+            <button type="button" class="quiet" id="join-cancel">Cancel request</button>
+          </div>
+          <p class="error" id="join-error" role="alert"></p>
+        </form>
+
+        <form id="account" class="panel" novalidate>
+          <h2>Let others reach you</h2>
+          <div class="tabs" role="radiogroup" aria-label="Private code">
+            <label><input type="radio" name="mode" value="register" checked><span>Create a code</span></label>
+            <label><input type="radio" name="mode" value="login"><span>Use my code</span></label>
+          </div>
+          <label for="acc-code">Private code</label>
+          <input id="acc-code" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="code-hint">
+          <p class="hint" id="code-hint">4–20 characters: lowercase letters, numbers and underscores.</p>
+          <label for="acc-pass">Password</label>
+          <input id="acc-pass" name="password" type="password" autocomplete="new-password" maxlength="128" aria-describedby="pass-hint">
+          <p class="hint" id="pass-hint">At least 6 characters. You need it to return after losing your connection, and it cannot be recovered. A code unused for 9 hours is released.</p>
+          <button type="submit" class="wide" id="acc-submit">Create code</button>
+          <p class="error" id="acc-error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="chat" hidden aria-label="Chat room">
+        <header>
+          <button type="button" class="link back" id="chat-back" aria-label="Back to chats">Back</button>
+          <div class="chat-title">
+            <div class="title-line">
+              <h1 id="room-name"></h1>
+              <button type="button" class="link" id="rename-room" aria-label="Rename this room">Rename</button>
+            </div>
+            <span id="room-state"></span>
+          </div>
+          <button type="button" class="quiet" id="room-details" aria-expanded="false" aria-controls="details">Details</button>
+        </header>
+        <div id="details" hidden>
+          <div id="code-block">
+            <span class="label">Room code</span>
+            <p id="code-line"></p>
+            <div class="row wrap">
+              <button type="button" class="quiet" id="copy-room">Copy code</button>
+              <button type="button" class="quiet owner-only" id="toggle-lock"></button>
+              <button type="button" class="quiet owner-only" id="renew">Change code</button>
+            </div>
+          </div>
+          <div>
+            <span class="label">People <span id="people-count"></span></span>
+            <ul id="people"></ul>
+          </div>
+          <div>
+            <span class="label">Safety code</span>
+            <p id="safety"></p>
+            <p class="hint">Compare this with the others by phone or in person. If everyone sees the same numbers, nobody has tampered with the encryption keys.</p>
+          </div>
+          <div class="row wrap">
+            <button type="button" class="quiet" id="report">Report messages</button>
+            <button type="button" class="danger" id="leave"></button>
+          </div>
+        </div>
+        <ol id="log" tabindex="0" aria-label="Messages" aria-live="polite"></ol>
+        <button type="button" id="jump" hidden>New messages</button>
+        <form id="composer" novalidate>
+          <textarea id="text" rows="1" aria-label="Message" placeholder="Write a message"></textarea>
+          <button type="submit">Send</button>
+          <p class="error" id="send-error" role="alert"></p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <p id="confirm-extra" class="url" hidden></p>
+    <div class="row end">
+      <button type="button" class="quiet" data-answer="">Cancel</button>
+      <button type="button" data-answer="yes" id="confirm-yes"></button>
+    </div>
+  </dialog>
+
+  <dialog id="rename-box" aria-labelledby="rename-title">
+    <form id="rename-form" novalidate>
+      <h2 id="rename-title"></h2>
+      <label for="rename-input">Name</label>
+      <input id="rename-input" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="rename-hint">
+      <p class="hint" id="rename-hint"></p>
+      <p class="error" id="rename-error" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="quiet" id="rename-cancel">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="report-box" aria-labelledby="report-title">
+    <form id="report-form" novalidate>
+      <h2 id="report-title">Report messages</h2>
+      <p>The messages you tick are sent to the administrator as readable text, without the word filter. People appear under their original names, not the ones you gave them. Nothing else is shared, and the room is not told.</p>
+      <ul id="report-list"></ul>
+      <label for="report-reason">What is wrong? (optional)</label>
+      <textarea id="report-reason" rows="2" maxlength="1000"></textarea>
+      <p class="error" id="report-error" role="alert"></p>
+      <div class="row end">
+        <button type="button" class="quiet" id="report-cancel">Cancel</button>
+        <button type="submit">Send report</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+</body>
+</html>

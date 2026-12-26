@@ -1,0 +1,8 @@
+node_modules/
+data/
+.env
+.claude/preview.env
+config/reserved-codes.json
+*.pem
+*.key
+*.log

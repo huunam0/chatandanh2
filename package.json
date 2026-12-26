@@ -1,0 +1,18 @@
+{
+  "name": "chatandanh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Anonymous end-to-end encrypted chat",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "reserve": "node scripts/reserve.js",
+    "reports": "node --disable-warning=ExperimentalWarning scripts/reports.js"
+  },
+  "dependencies": {
+    "argon2": "^0.45.3",
+    "ws": "^8.23.4"
+  }
+}

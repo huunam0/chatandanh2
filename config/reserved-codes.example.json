@@ -1,0 +1,5 @@
+{
+  "codes": [
+    { "code": "admin", "hash": "$argon2id$... (create with: npm run reserve -- admin)" }
+  ]
+}
