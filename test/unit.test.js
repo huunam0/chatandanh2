@@ -31,7 +31,7 @@ test('filter stays fast on hostile input', () => {
 
 test('code, room code and password rules', () => {
   for (const c of ['vietnam', 'a_1b', 'a'.repeat(20)]) assert.ok(isCode(c), c);
-  for (const c of ['abc', 'a'.repeat(21), 'vietnam', 'th nam', 'room-abcd', 'thầy', 5, null]) assert.ok(!isCode(c), String(c));
+  for (const c of ['abc', 'a'.repeat(21), 'Vietnam', 'th nam', 'room-abcd', 'thầy', 5, null]) assert.ok(!isCode(c), String(c));
   assert.ok(isRoomCode('room-ab12cd34'));
   assert.ok(!isRoomCode('room-ab12cd3'));
   assert.ok(isPassword('123456') && !isPassword('12345') && !isPassword('😀😀😀'));

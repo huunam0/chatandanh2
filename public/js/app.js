@@ -2,18 +2,23 @@ import { Net } from './net.js';
 import { RoomCrypto, createIdentity, openIntro, samePub, sealIntro } from './crypto.js';
 import { filterText } from './filter.js';
 import { Names, cleanName, nameProblem } from './names.js';
+import { codeFromHash, linkTo } from './link.js';
+
+const PAGE_TITLE = document.title; // search engines run this script, so the full title must survive it
 
 const $ = (id) => document.getElementById(id);
 const net = new Net();
 
 const MAX_MESSAGE = 2000;
 const MAX_LOG = 1000;
-const INTRO = { min: 10, max: 200 };
+const INTRO = { min: 5, max: 200 };
 
 /** Everything lives here and nowhere else: nothing is written to storage. */
 const state = {
   identity: null, // key pairs used as a code owner
   me: null, // own private code
+  reserved: false, // whether that code never expires
+  linked: null, // code from an opened link, until we are online to ask for it
   rooms: new Map(),
   active: null,
   incoming: new Map(), // requests waiting for our decision
@@ -143,6 +148,7 @@ function renderSide() {
   document.body.classList.toggle('solo', !me && !rooms.size);
   document.body.classList.toggle('guest', !me);
   $('me-code').textContent = me ?? '';
+  $('link-hint').hidden = state.reserved;
   $('account').hidden = Boolean(me);
 
   $('requests-box').hidden = !incoming.size;
@@ -177,7 +183,7 @@ function renderSide() {
   );
 
   const waiting = incoming.size + [...rooms.values()].reduce((n, r) => n + r.unread, 0);
-  document.title = waiting ? `(${waiting}) Anonymous chat` : 'Anonymous chat';
+  document.title = waiting ? `(${waiting}) Anonymous chat` : PAGE_TITLE;
   $('chat-back').textContent = waiting ? `Back (${waiting})` : 'Back';
 }
 
@@ -213,6 +219,7 @@ net.addEventListener('online', ({ detail }) => {
     } else $('join-error').textContent = text;
   }
   renderRoom();
+  followLink();
 });
 
 net.addEventListener('offline', () => {
@@ -301,8 +308,9 @@ $('account').onsubmit = async (e) => {
   submit.textContent = 'Checking…';
   try {
     state.identity ??= await createIdentity();
-    await net.guarded(kind, kind, { code, password, pub: state.identity.pub });
+    const reply = await net.guarded(kind, kind, { code, password, pub: state.identity.pub });
     state.me = code;
+    state.reserved = Boolean(reply.reserved);
     $('acc-pass').value = '';
     $('acc-code').value = '';
     $('join-error').textContent = '';
@@ -317,6 +325,7 @@ $('account').onsubmit = async (e) => {
 };
 
 $('copy-me').onclick = () => copy(state.me);
+$('copy-link').onclick = () => copy(linkTo(location.origin, state.me));
 $('sign-out').onclick = async () => {
   const yes = await ask({
     title: 'Sign out?',
@@ -409,6 +418,27 @@ $('join-cancel').onclick = () => {
   if (state.join?.id) act('cancel', { id: state.join.id });
   endJoin('');
 };
+
+/** Handles a link such as /#tinhoc: goes straight to the introduction for that code. */
+function openCodeLink() {
+  const code = codeFromHash(location.hash);
+  if (code === null) return;
+  history.replaceState(null, '', location.pathname); // keep the code out of sight and out of the history
+  if (state.join?.sent) return toast('Cancel your current request before opening another link.');
+  state.join = null;
+  joinStep('code');
+  show('home');
+  $('join-code').value = code;
+  $('join-error').textContent = code ? '' : 'This link does not contain a valid private code.';
+  state.linked = code || null;
+  if (net.online) followLink();
+}
+function followLink() {
+  if (!state.linked) return;
+  state.linked = null;
+  $('join').requestSubmit();
+}
+addEventListener('hashchange', openCodeLink);
 
 // ------------------------------------------------------------------ answering requests
 
@@ -911,5 +941,6 @@ if (!globalThis.crypto?.subtle) {
 } else {
   setMode('register');
   renderSide();
+  openCodeLink();
   net.connect();
 }

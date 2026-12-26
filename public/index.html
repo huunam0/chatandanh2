@@ -4,8 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Anonymous, end-to-end encrypted chat. No account, no history.">
-  <title>Anonymous chat</title>
+  <meta name="description" content="Chat anonymously with a private code. End-to-end encrypted rooms for up to 20 people. No account, no history.">
+  <title>Anonymous chat – private, encrypted rooms, no account</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Anonymous chat">
+  <meta property="og:title" content="Anonymous chat – private, encrypted rooms, no account">
+  <meta property="og:description" content="Chat anonymously with a private code. End-to-end encrypted rooms for up to 20 people. No account, no history.">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/js/app.js"></script>
@@ -19,9 +23,14 @@
       <div class="side-top">
         <div>
           <span class="label" id="me-label">Your private code</span>
-          <div class="me-code"><strong id="me-code"></strong> <button type="button" class="link" id="copy-me">Copy</button></div>
+          <strong class="me-code" id="me-code"></strong>
         </div>
         <button type="button" class="quiet" id="sign-out">Sign out</button>
+        <div class="me-share">
+          <button type="button" class="link" id="copy-me">Copy code</button>
+          <button type="button" class="link" id="copy-link">Copy link</button>
+        </div>
+        <p class="hint" id="link-hint">Share the link only for chats soon. After 9 hours unused, your code is released and the link may lead to someone else.</p>
       </div>
       <section id="requests-box" hidden aria-labelledby="requests-title">
         <h2 id="requests-title">Requests</h2>
@@ -55,7 +64,7 @@
           <div id="join-intro-step" hidden>
             <label for="join-intro">Introduce yourself to <strong id="join-target"></strong></label>
             <textarea id="join-intro" rows="3" maxlength="400" aria-describedby="intro-hint"></textarea>
-            <p class="hint" id="intro-hint"><span id="intro-count">0</span>/200, at least 10 characters. Only the owner can read this.</p>
+            <p class="hint" id="intro-hint"><span id="intro-count">0</span>/200, at least 5 characters. Only the owner can read this.</p>
             <div class="row end">
               <button type="button" class="quiet" id="join-back">Back</button>
               <button type="submit">Send request</button>
@@ -83,6 +92,24 @@
           <button type="submit" class="wide" id="acc-submit">Create code</button>
           <p class="error" id="acc-error" role="alert"></p>
         </form>
+
+        <section id="how" aria-labelledby="how-title">
+          <h2 id="how-title">How it works</h2>
+          <ol>
+            <li>One person creates a private code and shares it.</li>
+            <li>The other enters that code and writes a short introduction.</li>
+            <li>If the owner accepts, a private room opens. The owner can unlock it to invite more people, up to 20.</li>
+          </ol>
+          <details>
+            <summary>Good to know</summary>
+            <ul>
+              <li>Messages are encrypted on your device. The server cannot read them and keeps no history. The admin sees a message only if someone in the room reports it.</li>
+              <li>Others in the room can still copy or screenshot what you write.</li>
+              <li>The server can see your IP address, but does not show it to other people.</li>
+              <li>You can rename people and rooms. Only you see those names.</li>
+            </ul>
+          </details>
+        </section>
       </section>
 
       <section id="chat" hidden aria-label="Chat room">

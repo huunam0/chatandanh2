@@ -322,7 +322,7 @@ export class Hub {
       // The code may have expired and changed hands while the password was being checked.
       if ((this.reserved.get(m.code) ?? this.db.getCode(m.code)?.hash) !== hash) refuse('bad_login');
       this.#signIn(s, m.code, m.pub);
-      return { code: m.code };
+      return { code: m.code, reserved: this.reserved.has(m.code) };
     },
 
     /** Step one of a request: returns the key the introduction must be encrypted to. */

@@ -66,6 +66,12 @@ proxy_read_timeout 90s;
 
 Chỉ chạy một tiến trình: phòng nằm trong bộ nhớ nên không chia được cho nhiều tiến trình. Dữ liệu cần sao lưu là thư mục `data/` và `config/reserved-codes.json`.
 
+## Liên kết đến mã riêng
+
+`https://ten-mien/#tinhoc` mở thẳng bước viết lời giới thiệu cho mã `tinhoc`; chủ mã vẫn phải chấp nhận. Chủ mã lấy liên kết bằng nút **Copy link**. Phần sau dấu `#` không được trình duyệt gửi trong địa chỉ nên không nằm trong nhật ký truy cập, và bị xoá khỏi thanh địa chỉ sau khi mở. Liên kết không dùng được cho mã phòng.
+
+Mã thường được giải phóng sau 9 giờ không dùng, khi đó liên kết cũ có thể dẫn tới người khác. Liên kết đăng lâu dài nên dùng mã dành riêng.
+
 ## Tên gợi nhớ
 
 Mỗi người có thể đặt tên riêng cho người khác (**Details → People → Rename**) và cho phòng (**Rename** cạnh tên phòng). Tên chỉ nằm trong bộ nhớ của tab, không gửi lên máy chủ, người khác không thấy, và mất khi đóng hoặc tải lại tab. Báo cáo vi phạm luôn dùng tên gốc như "Guest 1".
